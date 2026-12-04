@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eff7fc">
+  <meta name="description" content="SnapText OCR - Extract Thai and English text from images.">
+  <title>SnapText OCR | Image to Text</title>
+  <link rel="stylesheet" href="./style.css">
+
+  <!-- Tesseract.js OCR Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./script.js" defer></script>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">⌗</span>
+      <span>
+        <strong>SnapText</strong>
+        <small>OCR CONVERTER</small>
+      </span>
+    </a>
+
+    <div class="nav-right">
+      <span class="language-badge">THAI + ENGLISH</span>
+      <a href="#about" class="nav-link">About</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-label">
+        <span class="status-dot"></span>
+        SMART TEXT RECOGNITION
+      </div>
+
+      <h1>Image to <span>Text.</span></h1>
+
+      <p>
+        เปลี่ยนรูปภาพเอกสารให้เป็นข้อความ
+        ได้ง่าย ๆ ในไม่กี่ขั้นตอน
+      </p>
+      <p class="hero-sub">
+        Extract text from images using AI-powered OCR technology.
+      </p>
+    </section>
+
+    <section class="workspace">
+
+      <!-- LEFT: IMAGE UPLOAD -->
+      <div class="panel upload-panel">
+
+        <div class="panel-heading">
+          <div>
+            <span class="section-label">STEP 01</span>
+            <h2>Upload Image</h2>
+            <p>เลือกรูปภาพที่ต้องการถอดข้อความ</p>
+          </div>
+          <span class="heading-icon">▧</span>
+        </div>
+
+        <input
+          type="file"
+          id="fileInput"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+        >
+
+        <div class="upload-zone" id="dropZone" tabindex="0" role="button" aria-label="เลือกหรือวางรูปภาพ">
+          <div class="upload-icon">↑</div>
+          <h3>Drop your image here</h3>
+          <p>ลากรูปภาพมาวาง หรือเลือกไฟล์จากอุปกรณ์</p>
+
+          <button class="btn btn-primary" id="chooseBtn" type="button">
+            Choose Image
+          </button>
+
+          <small>PNG · JPG · JPEG · WEBP (สูงสุด 15 MB)</small>
+        </div>
+
+        <div class="preview-area hidden" id="previewArea">
+          <div class="preview-header">
+            <strong>Image Preview</strong>
+            <button class="text-btn" id="removeImage" type="button">
+              Remove ×
+            </button>
+          </div>
+          <div class="image-frame">
+            <img id="previewImage" alt="Uploaded document preview">
+          </div>
+          <div class="file-info" id="fileInfo"></div>
+        </div>
+
+        <div class="settings">
+          <label for="languageSelect">Recognition Language</label>
+          <select id="languageSelect">
+            <option value="both">Thai + English</option>
+            <option value="tha">Thai only</option>
+            <option value="eng">English only</option>
+          </select>
+          <small>การเลือกภาษาให้ตรงกับภาพช่วยให้ระบบอ่านได้เหมาะสมขึ้น</small>
+        </div>
+
+        <button class="btn btn-primary extract-btn" id="extractBtn" type="button" disabled>
+          <span>✧</span> Extract Text
+        </button>
+
+        <div class="progress-area hidden" id="progressArea">
+          <div class="progress-heading">
+            <span id="progressStatus">Preparing OCR...</span>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: TEXT RESULT -->
+      <div class="panel result-panel">
+
+        <div class="panel-heading">
+          <div>
+            <span class="section-label">STEP 02</span>
+            <h2>Extracted Text</h2>
+            <p>ข้อความที่อ่านได้จากภาพของคุณ</p>
+          </div>
+          <span class="heading-icon">Aa</span>
+        </div>
+
+        <div class="result-meta">
+          <span class="result-dot"></span>
+          <span id="resultStatus">Waiting for image...</span>
+          <span class="confidence hidden" id="confidence"></span>
+        </div>
+
+        <textarea
+          id="resultText"
+          placeholder="ข้อความที่ถอดได้จะแสดงตรงนี้...
+
+Upload an image and click Extract Text to begin."
+          spellcheck="false"
+          aria-label="ข้อความที่ถอดได้"
+        ></textarea>
+
+        <div class="result-footer">
+          <span id="wordCount">0 characters</span>
+          <span id="lineCount">0 lines</span>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="copyBtn" type="button">
+            ▢ Copy Text
+          </button>
+          <button class="btn btn-outline" id="downloadBtn" type="button">
+            ↓ Download TXT
+          </button>
+          <button class="btn btn-light" id="clearBtn" type="button">
+            Clear
+          </button>
+        </div>
+
+        <div class="privacy-note">
+          <span>🔒</span>
+          <p>
+            <strong>Your privacy matters.</strong>
+            รูปภาพถูกประมวลผลภายในเบราว์เซอร์
+            ไม่มีระบบจัดเก็บรูปภาพหรือข้อความบนเซิร์ฟเวอร์ของเว็บไซต์
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HOW TO USE -->
+    <section class="how-section">
+      <div class="section-title">
+        <span class="section-label">HOW IT WORKS</span>
+        <h2>Three simple steps</h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon">📷</div>
+          <h3>Upload</h3>
+          <p>เลือกรูปภาพเอกสารจากอุปกรณ์ของคุณ</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon">✧</div>
+          <h3>Extract</h3>
+          <p>ระบบ OCR จะประมวลผลและอ่านข้อความ</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon">📝</div>
+          <h3>Copy & Save</h3>
+          <p>แก้ไข คัดลอก และดาวน์โหลดข้อความได้</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <h2>About SnapText OCR</h2>
+      <p>
+        SnapText OCR เป็นเครื่องมือช่วยอ่านข้อความจากรูปภาพ
+        รองรับภาษาไทยและภาษาอังกฤษ
+        ใช้ Tesseract.js ในการประมวลผลภายในเบราว์เซอร์
+      </p>
+      <p class="disclaimer">
+        หมายเหตุ: ผลการอ่านอาจมีข้อผิดพลาด
+        โดยเฉพาะภาพที่ไม่ชัดเจน ตัวอักษรขนาดเล็ก
+        หรือลายมือ ควรตรวจสอบข้อความก่อนนำไปใช้งาน
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>SnapText OCR</strong>
+    <p>Simple. Smart. Text Recognition.</p>
+    <small>© 2026 SnapText OCR · Educational Tool</small>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
